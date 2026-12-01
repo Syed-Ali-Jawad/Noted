@@ -11,6 +11,7 @@ import type { Note } from "@/types/notes.type";
 import { createElement, useEffect, useRef, useState } from "react";
 import type { SideBarOption } from "@/types/common.type";
 import Logo from "../assets/logo.svg"
+import DeleteConfirmationDialog from "./DeleteConfirmationDialog";
 
 interface DesktopNavbarProps {
     trashNotes: Note[];
@@ -22,6 +23,7 @@ export const DesktopNavbar = ({
     setSearchInput,
 }: DesktopNavbarProps) => {
     const location = useLocation();
+    const [isEmptyTrashDialogOpen, setIsEmptyTrashDialogOpen] = useState(false);
 
     const { selectedNotes } = useNotesStore();
 
@@ -31,6 +33,11 @@ export const DesktopNavbar = ({
         }
     })
     const isTrashPage = location.pathname === PAGE_ROUTES.trash;
+
+    const confirmEmptyTrash = async () => {
+        await handleEmptyTrash();
+        setIsEmptyTrashDialogOpen(false);
+    };
 
     return (
         <div className="hidden lg:flex items-center justify-end pr-4 h-18">
@@ -46,7 +53,7 @@ export const DesktopNavbar = ({
             </div>
             <div className="flex gap-x-4 items-self-center justify-end text-primary font-semibold [&_button]:cursor-pointer">
                 {isTrashPage && trashNotes?.length > 0 && (
-                    <button onClick={() => handleEmptyTrash()} className="flex items-center">{isMutating && <Loader2 className="animate-spin text-primary mr-2" size={20} />}Empty Trash</button>
+                    <button onClick={() => setIsEmptyTrashDialogOpen(true)} className="flex items-center">{isMutating && <Loader2 className="animate-spin text-primary mr-2" size={20} />}Empty Trash</button>
                 )}
                 {selectedNotes.length > 0 && (
                     <NoteActions className="flex gap-x-4" showLabels />
@@ -54,6 +61,13 @@ export const DesktopNavbar = ({
 
                 {/* <Avatar /> */}
             </div>
+            <DeleteConfirmationDialog
+                open={isEmptyTrashDialogOpen}
+                onOpenChange={setIsEmptyTrashDialogOpen}
+                onConfirm={confirmEmptyTrash}
+                isDeleting={isMutating}
+                itemLabel="notes"
+            />
         </div>
     );
 };

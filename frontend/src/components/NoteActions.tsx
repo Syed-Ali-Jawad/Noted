@@ -12,6 +12,7 @@ import {
   optimisticallyUpdateNotesPage,
   type NotesCacheData,
 } from "@/lib/notes-cache";
+import DeleteConfirmationDialog from "@/components/DeleteConfirmationDialog";
 
 interface NoteActionsProps {
   showLabels?: boolean;
@@ -44,6 +45,8 @@ const NoteActions = ({
   const cacheKey: [string, string] = [cachePath, search];
 
   const [bulkApiRunning, setBulkApiRunning] = useState<string>()
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
 
   const { trigger: updateNoteById } = useSWRMutation<
@@ -123,14 +126,18 @@ const NoteActions = ({
     });
   };
 
+  const permanentlyDelete = async () => {
+    if (note) {
+      await deleteNoteById(note.id, optimisticOptions([note.id], {}, true))
+    } else if (selectedNotes.length > 0) {
+      await deleteNotesBulk(selectedNotes, optimisticOptions(selectedNotes, {}, true))
+    }
+    showToast("deleted permanently");
+  };
+
   const handleDelete = async () => {
     if (isTrashPage) {
-      if (note) {
-        await deleteNoteById(note.id, optimisticOptions([note.id], {}, true))
-      } else if (selectedNotes.length > 0) {
-        await deleteNotesBulk(selectedNotes, optimisticOptions(selectedNotes, {}, true))
-      }
-      showToast("deleted permenantly");
+      setIsDeleteDialogOpen(true);
       return;
     }
     if (note) {
@@ -146,6 +153,16 @@ const NoteActions = ({
       )
     }
     showToast("moved to trash");
+  };
+
+  const confirmPermanentDelete = async () => {
+    setIsDeleting(true);
+    try {
+      await permanentlyDelete();
+      setIsDeleteDialogOpen(false);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const toggleArchive = async () => {
@@ -214,6 +231,15 @@ const NoteActions = ({
           <Trash2 size={iconSize} className="cursor-pointer" />
         )}
       </button>
+      {isTrashPage && (
+        <DeleteConfirmationDialog
+          open={isDeleteDialogOpen}
+          onOpenChange={setIsDeleteDialogOpen}
+          onConfirm={confirmPermanentDelete}
+          isDeleting={isDeleting}
+          itemLabel={note ? "note" : "notes"}
+        />
+      )}
     </div>
   );
 };
