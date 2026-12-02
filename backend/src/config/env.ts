@@ -11,8 +11,10 @@ type Env = {
   jwtExpiresIn: NonNullable<SignOptions["expiresIn"]>;
   jwtRefreshExpiresIn: NonNullable<SignOptions["expiresIn"]>;
   frontendUrl: string;
+  demoEmail: string;
+  demoPassword: string;
 };
-``;
+
 export const env: Env = {
   dbUrl: process.env.DATABASE_URL!,
   port: process.env.PORT || "3000",
@@ -25,4 +27,6 @@ export const env: Env = {
     SignOptions["expiresIn"]
   >,
   frontendUrl: process.env.FRONTEND_URL!,
+  demoEmail: process.env.DEMO_EMAIL!,
+  demoPassword: process.env.DEMO_PASSWORD!,
 };

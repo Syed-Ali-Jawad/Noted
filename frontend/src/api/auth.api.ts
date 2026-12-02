@@ -16,6 +16,20 @@ export const login = async (_key: string, { arg }: { arg: LoginForm }) => {
   }
 };
 
+export const demoLogin = async (_key: string) => {
+  try {
+    const { data: response } = await api.post("/demo-login");
+
+    localStorage.setItem("token", response.data.token);
+    localStorage.setItem("refreshToken", response.data.refreshToken);
+
+    return response.data;
+  } catch (error) {
+    console.error("Error during demo login:", error);
+    throw error;
+  }
+};
+
 export const signup = async (_key: string, { arg }: { arg: RegisterForm }) => {
   try {
     const data = await api.post("/register", {

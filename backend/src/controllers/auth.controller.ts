@@ -12,6 +12,14 @@ export const loginController = async (req: Request, res: Response) => {
   return res.status(200).json({ data });
 };
 
+export const demoLoginController = async (_req: Request, res: Response) => {
+  const { demoEmail, demoPassword } = env;
+
+  const data = await login(demoEmail, demoPassword, true);
+
+  return res.status(200).json({ data });
+};
+
 export const registerController = async (req: Request, res: Response) => {
   const { name, email, password } = req.body;
 

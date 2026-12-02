@@ -40,7 +40,7 @@ export const DesktopNavbar = ({
     };
 
     return (
-        <div className="hidden lg:flex items-center justify-end pr-4 h-18">
+        <nav className="hidden lg:flex items-center justify-end pr-4 h-18">
             <div className="bg-white absolute left-1/2 -translate-x-1/2  rounded-full h-11 mx-auto max-w-125 w-full flex items-center px-3 overflow-hidden transition-all duration-300">
                 <Search className="text-slate-400" size={20} />
 
@@ -68,7 +68,7 @@ export const DesktopNavbar = ({
                 isDeleting={isMutating}
                 itemLabel="notes"
             />
-        </div>
+        </nav>
     );
 };
 
@@ -114,7 +114,7 @@ export const MobileNavbar = ({
 
     const handleLogout = () => {
         localStorage.clear();
-        navigate('/login')
+        navigate(PAGE_ROUTES.login);
     }
 
     const handleClickChevron = () => {

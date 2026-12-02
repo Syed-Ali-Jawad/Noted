@@ -9,8 +9,10 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./components/NotFound";
+import LandingPage from "./pages/LandingPage";
 
 const router = createBrowserRouter([
+  { path: PAGE_ROUTES.landing, element: <LandingPage /> },
   { path: PAGE_ROUTES.login, element: <Login /> },
   { path: PAGE_ROUTES.register, element: <Signup /> },
   {

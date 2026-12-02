@@ -2,9 +2,10 @@ import type { SideBarOption } from "@/types/common.type";
 import { FileText, PanelTopOpen, Trash } from "lucide-react";
 
 export const PAGE_ROUTES: Record<string, string> = {
+  landing: "/",
   login: "/login",
   register: "/register",
-  notes: "/",
+  notes: "/notes",
   archive: "/archive",
   trash: "/trash",
 };
@@ -12,7 +13,6 @@ export const PAGE_ROUTES: Record<string, string> = {
 export const EMAIL_PATTERN: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const PASSWORD_PATTERN: RegExp = /^.{8,}$/;
-
 
 export const NOTES_COLOR_CLASS_MAP: Record<string, string> = {
   BLUE: "bg-[#DDEBFF]",

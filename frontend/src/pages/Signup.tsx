@@ -6,7 +6,7 @@ import PasswordInput from "@/components/form-field/PasswordInput";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import type { RegisterForm } from "@/types/forms.type";
-import { EMAIL_PATTERN, PASSWORD_PATTERN } from "@/shared/constants/constants";
+import { EMAIL_PATTERN, PAGE_ROUTES, PASSWORD_PATTERN } from "@/shared/constants/constants";
 import Button from "@/ui/custom-button";
 import useSWRMutation from "swr/mutation";
 import { signup } from "@/api/auth.api";
@@ -23,9 +23,15 @@ const Signup = () => {
     defaultValues: REGISTER_DEFAULT_VALUES,
   });
 
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
-  const { trigger: handleSignup, isMutating: isSigningUp, error } = useSWRMutation("/register", signup, { onSuccess: () => navigate("/login") })
+  const {
+    trigger: handleSignup,
+    isMutating: isSigningUp,
+    error,
+  } = useSWRMutation("/register", signup, {
+    onSuccess: () => navigate(PAGE_ROUTES.login),
+  });
 
   const onSubmit = (data: RegisterForm) => {
     if (data.password !== data.confirmPassword) {
@@ -40,7 +46,6 @@ const Signup = () => {
   };
   return (
     <GradientPage>
-
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="bg-white shadow-2xl sm:rounded-2xl w-screen  h-dvh sm:h-auto sm:w-auto sm:min-w-110 p-10 min-h-162 flex flex-col gap-y-8 items-center justify-center"
@@ -77,10 +82,11 @@ const Signup = () => {
             placeholder="Password"
             variant="filled"
             {...register("password", {
-              required: "Password is required", pattern: {
+              required: "Password is required",
+              pattern: {
                 value: PASSWORD_PATTERN,
-                message: "Password must be atleast 8 characters long."
-              }
+                message: "Password must be atleast 8 characters long.",
+              },
             })}
             error={errors.password}
           />
@@ -91,14 +97,24 @@ const Signup = () => {
               required: "Please confirm your password",
               pattern: {
                 value: PASSWORD_PATTERN,
-                message: "Password must be atleast 8 characters long."
-              }
+                message: "Password must be atleast 8 characters long.",
+              },
             })}
             error={errors.confirmPassword}
           />
           <div className="flex flex-col gap-y-2 items-center">
-            <Button className="w-full flex gap-x-2 items-center justify-center" disabled={isSigningUp}>{isSigningUp && <Loader2 className="animate-spin" />}<span>Sign up</span></Button>
-            {error && <p className="text-primary text-xs">{error?.response?.data?.message}</p>}
+            <Button
+              className="w-full flex gap-x-2 items-center justify-center"
+              disabled={isSigningUp}
+            >
+              {isSigningUp && <Loader2 className="animate-spin" />}
+              <span>Sign up</span>
+            </Button>
+            {error && (
+              <p className="text-primary text-xs">
+                {error?.response?.data?.message}
+              </p>
+            )}
           </div>
         </div>
         <p className="border-t border-slate-200 pt-6">
@@ -111,7 +127,6 @@ const Signup = () => {
           </Link>
         </p>
       </form>
-
     </GradientPage>
   );
 };

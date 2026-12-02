@@ -1,11 +1,15 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import PasswordInput from "../components/form-field/PasswordInput";
 import Logo from "../assets/logo.svg";
 import { useForm } from "react-hook-form";
 import type { LoginForm } from "../types/forms.type";
 import FieldInput from "@/components/form-field/FieldInput";
 import GradientPage from "@/components/GradientPage";
-import { EMAIL_PATTERN, PASSWORD_PATTERN } from "@/shared/constants/constants";
+import {
+  EMAIL_PATTERN,
+  PAGE_ROUTES,
+  PASSWORD_PATTERN,
+} from "@/shared/constants/constants";
 import Button from "@/ui/custom-button";
 import { login } from "@/api/auth.api";
 import useSWRMutation from "swr/mutation";
@@ -20,12 +24,18 @@ const Login = () => {
   } = useForm<LoginForm>({ defaultValues: LOGIN_DEFAULT_VALUES });
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const demoLoginFailed = (
+    location.state as { demoLoginFailed?: boolean } | null
+  )?.demoLoginFailed;
 
   const {
     trigger: signIn,
     isMutating: isSigningIn,
     error,
-  } = useSWRMutation("/login", login, { onSuccess: () => navigate("/") });
+  } = useSWRMutation("/login", login, {
+    onSuccess: () => navigate(PAGE_ROUTES.notes),
+  });
 
   const onSubmit = async (data: LoginForm) => {
     await signIn(data);
@@ -45,6 +55,11 @@ const Login = () => {
           <p className="text-[#96918C] ">
             Welcome back to your personal sanctuary.
           </p>
+          {demoLoginFailed && (
+            <p className="text-xs text-red-500" role="alert">
+              Guest sign-in failed. Please sign in with your account.
+            </p>
+          )}
         </div>
         <div className="flex flex-col gap-y-4 w-full">
           <FieldInput

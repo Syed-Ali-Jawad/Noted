@@ -5,7 +5,7 @@ import type { SideBarOption } from "@/types/common.type";
 // import { LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 // import Avatar from "@/ui/avatar";
-import { SIDEBAR_OPTIONS } from "@/shared/constants/constants";
+import { PAGE_ROUTES, SIDEBAR_OPTIONS } from "@/shared/constants/constants";
 
 const Sidebar = () => {
   const navigate = useNavigate();
@@ -13,8 +13,8 @@ const Sidebar = () => {
 
   const handleLogout = () => {
     localStorage.clear();
-    navigate("/login", { replace: true });
-  }
+    navigate(PAGE_ROUTES.landing, { replace: true });
+  };
 
   return (
     <aside className="w-60 mt-4 bg-white hidden lg:flex rounded-xl h-[95dvh]  max-h-173.25 p-6 sticky top-4  flex-col justify-between">
@@ -55,7 +55,12 @@ const Sidebar = () => {
           })}
         </div>
       </div>
-      <button onClick={handleLogout} className="w-full cursor-pointer hover:opacity-90 transition-opacity duration-300 bg-primary rounded-lg py-2 text-white font-semibold shadow-[0px_0px_4px_rgba(0,0,0,0.4)]">Logout</button>
+      <button
+        onClick={handleLogout}
+        className="w-full cursor-pointer hover:opacity-90 transition-opacity duration-300 bg-primary rounded-lg py-2 text-white font-semibold shadow-[0px_0px_4px_rgba(0,0,0,0.4)]"
+      >
+        Logout
+      </button>
       {/* <div className="flex items-center justify-between">
         <div className="flex gap-x-3 items-center">
           <Avatar className="shadow-md" />

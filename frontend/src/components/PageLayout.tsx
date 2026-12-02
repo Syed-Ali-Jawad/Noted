@@ -68,16 +68,16 @@ const PageLayout = ({ children, className }: PageLayout) => {
   }, [searchInput]);
 
   return (
-    <div
+    <main
       className={cn(
-        "w-full lg:pl-4 min-h-screen scroll-smooth bg-[url('/bg-pattern.svg')] bg-cover bg-gray-700/8 bg-blend-overlay",
+        "w-full lg:pl-4 min-h-screen mx-auto scroll-smooth bg-[url('/bg-pattern.svg')] bg-cover bg-gray-700/8 bg-blend-overlay",
         className,
       )}
     >
-      <div className="flex centered-container">
+      <div className="flex centered-container max-w-400">
         <Sidebar />
         <div className="flex flex-col w-full relative">
-          <div
+          <header
             className={cn(
               "sticky z-10 top-0 w-full",
               isScrolled &&
@@ -89,7 +89,7 @@ const PageLayout = ({ children, className }: PageLayout) => {
               setSearchInput={setSearchInput}
             />
             <MobileNavbar setSearchInput={setSearchInput} />
-          </div>
+          </header>
           {/* {isTrashPage && (
             <p className="w-full bg-[#fff0eb] text-slate-700 z-1 mx-auto text-xs sm:text-base text-center sticky top-13.5 lg:top-18 shadow-sm py-2">
               Items in trash will be deleted in 30 days after the deletion date
@@ -120,7 +120,7 @@ const PageLayout = ({ children, className }: PageLayout) => {
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 };
 
