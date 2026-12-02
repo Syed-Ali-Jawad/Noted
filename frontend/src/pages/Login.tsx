@@ -57,7 +57,7 @@ const Login = () => {
           </p>
           {demoLoginFailed && (
             <p className="text-xs text-red-500" role="alert">
-              Guest sign-in failed. Please sign in with your account.
+              Demo account sign-in failed. Please sign in with your account.
             </p>
           )}
         </div>
