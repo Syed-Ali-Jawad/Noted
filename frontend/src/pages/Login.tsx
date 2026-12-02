@@ -38,7 +38,12 @@ const Login = () => {
   });
 
   const onSubmit = async (data: LoginForm) => {
-    await signIn(data);
+    const requestData = {
+      ...data,
+      email: data.email.trim().toLowerCase(),
+      password: data.password.trim(),
+    };
+    await signIn(requestData);
   };
 
   return (

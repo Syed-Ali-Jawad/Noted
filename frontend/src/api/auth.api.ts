@@ -33,9 +33,9 @@ export const demoLogin = async (_key: string) => {
 export const signup = async (_key: string, { arg }: { arg: RegisterForm }) => {
   try {
     const data = await api.post("/register", {
-      name: arg.fullName,
-      email: arg.email,
-      password: arg.password,
+      name: arg.fullName.trim(),
+      email: arg.email.trim().toLowerCase(),
+      password: arg.password.trim(),
     });
 
     return data.data;
