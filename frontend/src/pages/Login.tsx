@@ -56,7 +56,12 @@ const Login = () => {
         className="shadow-2xl relative w-screen h-dvh sm:h-auto sm:w-auto sm:min-w-105 bg-white rounded-2xl  overflow-hidden p-10 flex flex-col justify-center items-center gap-y-8 "
       >
         <div className="flex flex-col gap-y-2 text-center">
-          <img src={Logo} alt="writing icon" className="w-auto h-12" />
+          <img
+            src={Logo}
+            alt="writing icon"
+            className="w-auto h-12 cursor-pointer"
+            onClick={() => navigate(PAGE_ROUTES.landing)}
+          />
           <h1 className="font-bold text-2xl font-source-serif">
             Sign in to Noted
           </h1>

@@ -1,7 +1,16 @@
 import type { SideBarOption } from "@/types/common.type";
 import { FileText, PanelTopOpen, Trash } from "lucide-react";
 
-export const PAGE_ROUTES: Record<string, string> = {
+type PageRoutes = {
+  landing: string;
+  login: string;
+  register: string;
+  notes: string;
+  archive: string;
+  trash: string;
+};
+
+export const PAGE_ROUTES: PageRoutes = {
   landing: "/",
   login: "/login",
   register: "/register",
