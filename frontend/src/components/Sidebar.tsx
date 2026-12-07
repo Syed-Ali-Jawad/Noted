@@ -59,7 +59,7 @@ const Sidebar = () => {
         onClick={handleLogout}
         className="w-full cursor-pointer hover:opacity-90 transition-opacity duration-300 bg-primary rounded-lg py-2 text-white font-semibold shadow-[0px_0px_4px_rgba(0,0,0,0.4)]"
       >
-        Logout
+        Sign Out
       </button>
       {/* <div className="flex items-center justify-between">
         <div className="flex gap-x-3 items-center">
