@@ -3,7 +3,10 @@ import GradientPage from "./GradientPage";
 
 const NotFound = () => {
   return (
-    <GradientPage>
+    <GradientPage
+      title="Page Not Found | Noted"
+      description="The page you're looking for could not be found in Noted."
+    >
       <div className="flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-md rounded-2xl bg-white p-10 text-center shadow-lg">
           <h1 className="text-7xl font-bold text-primary">404</h1>

@@ -4,6 +4,7 @@ import { getArchivedNotes } from "@/api/notes.api";
 import { Loader2 } from "lucide-react";
 import EmptyState from "@/components/EmptyState";
 import useNotesInfinite from "@/hooks/useSWRInfinite";
+import MetaData from "@/components/MetaData";
 
 const ArchiveNotes = () => {
   const { search } = useNotesStore();
@@ -20,6 +21,10 @@ const ArchiveNotes = () => {
 
   return (
     <>
+      <MetaData
+        title="Archived Notes | Noted"
+        description="Browse your archived notes and restore them to your workspace whenever you need them."
+      />
       <div className="flex flex-col gap-y-12 mt-10">
         <h1 className="text-4xl font-bold">Archive</h1>
 

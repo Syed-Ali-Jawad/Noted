@@ -47,7 +47,10 @@ const Login = () => {
   };
 
   return (
-    <GradientPage>
+    <GradientPage
+      title="Sign In to Noted | Your Personal Sanctuary"
+      description="Sign in to Noted to access your notes, ideas, and personal workspace."
+    >
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="shadow-2xl relative w-screen h-dvh sm:h-auto sm:w-auto sm:min-w-105 bg-white rounded-2xl  overflow-hidden p-10 flex flex-col justify-center items-center gap-y-8 "

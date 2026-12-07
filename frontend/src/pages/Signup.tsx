@@ -6,7 +6,11 @@ import PasswordInput from "@/components/form-field/PasswordInput";
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import type { RegisterForm } from "@/types/forms.type";
-import { EMAIL_PATTERN, PAGE_ROUTES, PASSWORD_PATTERN } from "@/shared/constants/constants";
+import {
+  EMAIL_PATTERN,
+  PAGE_ROUTES,
+  PASSWORD_PATTERN,
+} from "@/shared/constants/constants";
 import Button from "@/ui/custom-button";
 import useSWRMutation from "swr/mutation";
 import { signup } from "@/api/auth.api";
@@ -45,7 +49,10 @@ const Signup = () => {
     handleSignup(data);
   };
   return (
-    <GradientPage>
+    <GradientPage
+      title="Create Your Noted Account"
+      description="Create a Noted account to capture ideas, organize notes, and keep your thoughts in a calm personal workspace."
+    >
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="bg-white shadow-2xl sm:rounded-2xl w-screen  h-dvh sm:h-auto sm:w-auto sm:min-w-110 p-10 min-h-162 flex flex-col gap-y-8 items-center justify-center"

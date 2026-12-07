@@ -71,7 +71,11 @@ const LandingPage = () => {
   return (
     // <main className="relative bg-[#faf6f2] w-full min-h-dvh overflow-hidden">
 
-    <GradientPage className="overflow-x-hidden">
+    <GradientPage
+      className="overflow-x-hidden"
+      title="Noted - Your Personal Sanctuary"
+      description="Capture ideas, organize notes, and plan tasks in Noted, a calm, distraction-free personal workspace."
+    >
       <div>
         <div
           aria-hidden

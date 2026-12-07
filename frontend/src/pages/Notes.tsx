@@ -16,6 +16,7 @@ import { createNote, getNotes, getPinnedNotes } from "@/api/notes.api";
 import useSWR from "swr";
 import EmptyState from "@/components/EmptyState";
 import useNotesInfinite from "@/hooks/useSWRInfinite";
+import MetaData from "@/components/MetaData";
 
 const Notes = () => {
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false);
@@ -47,6 +48,10 @@ const Notes = () => {
 
   return (
     <>
+      <MetaData
+        title="Notes | Noted"
+        description="Capture and organize your thoughts in Noted, your personal space for notes, ideas, and tasks."
+      />
       <div className="flex flex-col gap-y-18 mt-12.5 relative w-full">
         <div className="bg-white pl-6 pr-8 h-18.5 mx-auto [&_button]:hover:cursor-pointer rounded-xl flex justify-between text-[#96918C] max-w-134  w-full items-center">
           <button
