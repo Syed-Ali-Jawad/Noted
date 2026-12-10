@@ -62,13 +62,16 @@ const Sidebar = () => {
         Sign Out
       </button>
       {/* <div className="flex items-center justify-between">
-        <div className="flex gap-x-3 items-center">
+        <div
+          className="flex gap-x-3 items-center cursor-pointer"
+          onClick={() => navigate(PAGE_ROUTES.profile)}
+        >
           <Avatar className="shadow-md" />
           <span className="text-sm font-bold">User</span>
         </div>
-        <Link to="/login">
+        <button onClick={handleLogout} className="cursor-pointer">
           <LogOut size={22} className="text-primary" />
-        </Link>
+        </button>
       </div> */}
     </aside>
   );

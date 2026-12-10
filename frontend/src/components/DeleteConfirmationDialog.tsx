@@ -14,7 +14,8 @@ interface DeleteConfirmationDialogProps {
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void | Promise<void>;
   isDeleting: boolean;
-  itemLabel: "note" | "notes";
+  itemLabel: "note" | "notes" | "account";
+  errorMessage?: string;
 }
 
 const DeleteConfirmationDialog = ({
@@ -23,6 +24,7 @@ const DeleteConfirmationDialog = ({
   onConfirm,
   isDeleting,
   itemLabel,
+  errorMessage,
 }: DeleteConfirmationDialogProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent
@@ -31,14 +33,25 @@ const DeleteConfirmationDialog = ({
     >
       <DialogHeader>
         <DialogTitle>
-          Permanently delete{" "}
-          {itemLabel === "note" ? "this note" : "these notes"}?
+          {itemLabel === "account"
+            ? "Permanently delete your account?"
+            : `Permanently delete ${
+                itemLabel === "note" ? "this note" : "these notes"
+              }?`}
         </DialogTitle>
         <DialogDescription>
-          {itemLabel === "note" ? "This note" : "These notes"} will be deleted
-          permanently. This action cannot be undone.
+          {itemLabel === "account"
+            ? "Your account and all notes will be deleted permanently. This action cannot be undone."
+            : `${
+                itemLabel === "note" ? "This note" : "These notes"
+              } will be deleted permanently. This action cannot be undone.`}
         </DialogDescription>
       </DialogHeader>
+      {errorMessage && (
+        <p className="text-sm text-destructive" role="alert">
+          {errorMessage}
+        </p>
+      )}
       <DialogFooter className="border-t-0 bg-transparent">
         <DialogClose
           render={

@@ -10,6 +10,7 @@ import Signup from "./pages/Signup";
 import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./components/NotFound";
 import LandingPage from "./pages/LandingPage";
+import ProfilePage from "./pages/ProfilePage";
 
 const router = createBrowserRouter([
   { path: PAGE_ROUTES.landing, element: <LandingPage /> },
@@ -22,6 +23,7 @@ const router = createBrowserRouter([
       { path: PAGE_ROUTES.notes, element: <Notes /> },
       { path: PAGE_ROUTES.archive, element: <ArchiveNotes /> },
       { path: PAGE_ROUTES.trash, element: <TrashNotes /> },
+      { path: PAGE_ROUTES.profile, element: <ProfilePage /> },
     ],
   },
   { path: "*", element: <NotFound /> },
