@@ -1,5 +1,4 @@
 import { createElement, useMemo } from "react";
-import Logo from "../assets/logo.svg";
 import { useLocation, useNavigate } from "react-router-dom";
 import type { SideBarOption } from "@/types/common.type";
 import { LogOut } from "lucide-react";
@@ -7,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { PAGE_ROUTES, SIDEBAR_OPTIONS } from "@/shared/constants/constants";
 import { getUserProfile } from "@/api/user.api";
 import useSWR from "swr";
+import FullLogo from "./FullLogo";
 
 const Sidebar = () => {
   const navigate = useNavigate();
@@ -37,15 +37,7 @@ const Sidebar = () => {
   return (
     <aside className="w-60 mt-4 bg-white hidden lg:flex rounded-xl h-[95dvh]  max-h-173.25 p-6 sticky top-4  flex-col justify-between">
       <div>
-        <div className="flex">
-          <img src={Logo} className="h-12 w-auto" alt="Logo" />
-          <div>
-            <p className="text-2xl font-semibold text-primary">oted</p>
-            <p className="text-center  font-semibold text-slate-500 text-xs">
-              Personal Sanctuary
-            </p>
-          </div>
-        </div>
+        <FullLogo />
 
         <div className="mt-10 flex flex-col gap-y-3 text-[#625E59] text-base">
           {SIDEBAR_OPTIONS.map((option: SideBarOption) => {

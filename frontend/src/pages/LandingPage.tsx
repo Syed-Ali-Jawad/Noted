@@ -7,7 +7,6 @@ import {
   Palette,
   RefreshCw,
 } from "lucide-react";
-import Logo from "../assets/logo.svg";
 import { Button } from "@/ui/button";
 import { useNavigate } from "react-router-dom";
 import {
@@ -18,6 +17,7 @@ import GradientPage from "@/components/GradientPage";
 import { cn } from "@/lib/utils";
 import { demoLogin } from "@/api/auth.api";
 import useSWRMutation from "swr/mutation";
+import FullLogo from "@/components/FullLogo";
 
 const features = [
   {
@@ -88,25 +88,19 @@ const LandingPage = () => {
         <div className="relative max-w-300 mx-auto px-6 py-5">
           {/* Header */}
           <header className="flex justify-self-center sm:justify-self-start">
-            <img src={Logo} alt="writing icon" className="w-auto h-16" />
-            <div className="flex flex-col justify-center">
-              <p className="text-2xl font-semibold">oted —</p>
-              <p className="text-xs text-muted-foreground">
-                Personal Sanctuary
-              </p>
-            </div>
+            <FullLogo imageClasses="sm:h-16" titleTextClasses="sm:text-3xl" descriptionClasses="sm:text-sm" /> 
           </header>
 
           {/* Hero */}
-          <section className="mt-16 grid items-center gap-12 lg:grid-cols-[1fr_1.05fr]">
+          <section className="mt-16 sm:mt-20 grid items-center gap-12 lg:grid-cols-[1.2fr_1fr]">
             <div className="text-center lg:text-left">
               <h1
                 style={serif}
-                className="text-4xl md:text-5xl lg:text-[56px] leading-[1.1] font-semibold tracking-tight text-[#1c1715]"
+                className="text-4xl md:text-5xl  leading-[1.1] font-semibold tracking-tight text-[#1c1715]"
               >
                 Your personal sanctuary for effortless ideas.
               </h1>
-              <p className="mt-6 lg:max-w-lg text-lg sm:text-xl leading-relaxed text-[#2b2522]">
+              <p className="mt-6 text-lg sm:text-xl leading-relaxed text-[#2b2522]">
                 A calm, distraction-free workspace with instant debounced
                 saving, custom note colors, rich text &amp; checklists, and
                 image attachments.
