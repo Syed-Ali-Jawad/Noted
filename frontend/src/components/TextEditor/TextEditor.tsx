@@ -7,7 +7,10 @@ import CustomToolbar from "./Toolbar/Toolbar";
 import { FormProvider, useForm } from "react-hook-form";
 import { NoteType } from "@/types/enums";
 import { cn, revalidate, toast } from "@/lib/utils";
-import { NOTES_COLOR_CLASS_MAP, PAGE_ROUTES } from "@/shared/constants/constants";
+import {
+  NOTES_COLOR_CLASS_MAP,
+  PAGE_ROUTES,
+} from "@/shared/constants/constants";
 import type { Note } from "@/types/notes.type";
 import { useEffect, useState } from "react";
 import { checkListToMarkdown, normalizeContent } from "./utils";
@@ -54,21 +57,18 @@ const TextEditor = ({ note }: { note: Note }) => {
     [string, string],
     { id: string; updates: Partial<Note> },
     NotesCacheData
-  >(
-    [cachePath, search],
-    (_key, { arg }) => updateSingleNote("", { arg }),
-    {
-      onSuccess: () => {
-        revalidate(
-          "/notes",
-          "/notes/pinned",
-          "/notes/archived",
-          "/notes/trashed",
-        );
-      },
-      onError: () => toast({ message: "Could not save note.", type: "destructive" }),
+  >([cachePath, search], (_key, { arg }) => updateSingleNote("", { arg }), {
+    onSuccess: () => {
+      revalidate(
+        "/notes",
+        "/notes/pinned",
+        "/notes/archived",
+        "/notes/trashed",
+      );
     },
-  );
+    onError: () =>
+      toast({ message: "Could not save note.", type: "destructive" }),
+  });
 
   const { title, color, type, image, content } = watch();
 
@@ -199,20 +199,21 @@ const TextEditor = ({ note }: { note: Note }) => {
     });
   }, [note.id]);
 
-  useEffect(() => {
-    if (!isDirty) {
-      return; // Don't autosave until the form has actually changed
-    }
-
+  const autoSave = () => {
     const timer = setTimeout(async () => {
       setShowSaving(true);
 
+      const currentValues = form.getValues();
+      const currentContent =
+        currentValues.type === NoteType.LIST
+          ? checkListToMarkdown(editor.document)
+          : editor.blocksToMarkdownLossy(editor.document);
       const updates = {
-          title,
-          content,
-          image,
-          type,
-          color,
+        title: currentValues.title,
+        content: currentContent,
+        image: currentValues.image,
+        type: currentValues.type,
+        color: currentValues.color,
       };
 
       try {
@@ -231,13 +232,38 @@ const TextEditor = ({ note }: { note: Note }) => {
             revalidate: false,
           },
         );
+        form.reset(
+          { ...currentValues, ...updates },
+          { keepValues: true },
+        );
       } finally {
         setShowSaving(false);
       }
     }, 800);
 
+    return timer;
+  };
+
+  useEffect(() => {
+    if (!isDirty) {
+      return; // Don't autosave until the form has actually changed
+    }
+
+    const timer = autoSave();
+
     return () => clearTimeout(timer);
-  }, [title, color, content, image, type, note.id, cachePath, search, updateNote]);
+  }, [
+    title,
+    color,
+    content,
+    image,
+    type,
+    note.id,
+    cachePath,
+    search,
+    updateNote,
+    isDirty,
+  ]);
 
   const handleContentChange = () => {
     if (isSaving) return;
@@ -294,7 +320,7 @@ const TextEditor = ({ note }: { note: Note }) => {
           )}
 
           <Input
-            className="w-full min-w-0 max-w-full focus-visible:ring-0 px-3 placeholder:text-gray-400 placeholder:font-normal focus-visible:border-none border-none lg:text-[26px] text-[26px] font-bold"
+            className="w-full min-w-0 max-w-full focus-visible:ring-0 px-3 placeholder:text-gray-400 placeholder:font-normal focus-visible:border-none border-none lg:text-[26px] md:text-[26px] text-[26px] font-bold"
             placeholder="Title"
             {...register("title")}
           />
@@ -309,7 +335,12 @@ const TextEditor = ({ note }: { note: Note }) => {
               onChange={handleContentChange}
               onKeyDown={handleKeyDown}
             >
-              <CustomToolbar isSaving={isSaving} showSaving={showSaving} />
+              <CustomToolbar
+                isSaving={isSaving}
+                showSaving={showSaving}
+                editor={editor}
+                onUndo={autoSave}
+              />
             </BlockNoteView>
           </div>
         </div>
