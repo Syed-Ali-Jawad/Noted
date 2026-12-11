@@ -1,5 +1,5 @@
 import type { SideBarOption } from "@/types/common.type";
-import { FileText, PanelTopOpen, Trash, User } from "lucide-react";
+import { FileText, PanelTopOpen, Trash } from "lucide-react";
 
 type PageRoutes = {
   landing: string;
@@ -63,7 +63,6 @@ export const SIDEBAR_OPTIONS: SideBarOption[] = [
     selectedClasses: "[&_path]:stroke-[#ffe5dc]",
   },
   { title: "Trash", icon: Trash, routeTo: PAGE_ROUTES.trash },
-  { title: "Profile", icon: User, routeTo: PAGE_ROUTES.profile },
 ];
 
 export const MASONARY_BREAKPOINT_COLUMNS = {

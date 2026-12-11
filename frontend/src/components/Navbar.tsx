@@ -5,6 +5,7 @@ import {
   LogOut,
   Menu,
   Search,
+  User,
 } from "lucide-react";
 import { Input } from "@/ui/input";
 import { cn, revalidate } from "@/lib/utils";
@@ -13,12 +14,14 @@ import useNotesStore from "@/store";
 import { PAGE_ROUTES, SIDEBAR_OPTIONS } from "@/shared/constants/constants";
 import NoteActions from "./NoteActions";
 import useSWRMutation from "swr/mutation";
+import useSWR from "swr";
 import { emptyTrash } from "@/api/notes.api";
 import type { Note } from "@/types/notes.type";
-import { createElement, useEffect, useRef, useState } from "react";
+import { createElement, useEffect, useMemo, useRef, useState } from "react";
 import type { SideBarOption } from "@/types/common.type";
 import Logo from "../assets/logo.svg";
 import DeleteConfirmationDialog from "./DeleteConfirmationDialog";
+import { getUserProfile } from "@/api/user.api";
 
 interface DesktopNavbarProps {
   trashNotes: Note[];
@@ -102,7 +105,23 @@ export const MobileNavbar = ({
   const navigate = useNavigate();
   const menuRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLDivElement>(null);
+  const { data: userProfile } = useSWR("/user", getUserProfile);
 
+  const mobileSidebarOptions: SideBarOption[] = useMemo(
+    () => [
+      ...SIDEBAR_OPTIONS,
+      ...(!userProfile?.isDemoAccount
+        ? [
+            {
+              title: "Profile",
+              icon: User,
+              routeTo: PAGE_ROUTES.profile,
+            },
+          ]
+        : []),
+    ],
+    [userProfile?.isDemoAccount],
+  );
   const {
     selectedNotes,
     toggleMobileSelectAllow,
@@ -215,7 +234,7 @@ export const MobileNavbar = ({
                 isMenuOpen && "max-h-[23rem]",
               )}
             >
-              {SIDEBAR_OPTIONS.map((option: SideBarOption) => {
+              {mobileSidebarOptions.map((option: SideBarOption) => {
                 const isSelected = option.routeTo === pathname;
 
                 return (
