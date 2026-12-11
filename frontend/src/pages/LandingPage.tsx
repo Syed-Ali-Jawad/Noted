@@ -1,7 +1,7 @@
 import {
   ArrowRight,
   Check,
-//   ImageIcon,
+  //   ImageIcon,
   ListChecks,
   Loader2,
   Palette,
@@ -88,7 +88,11 @@ const LandingPage = () => {
         <div className="relative max-w-300 mx-auto px-6 py-5">
           {/* Header */}
           <header className="flex justify-self-center sm:justify-self-start">
-            <FullLogo imageClasses="sm:h-16" titleTextClasses="sm:text-3xl" descriptionClasses="sm:text-sm" /> 
+            <FullLogo
+              imageClasses="sm:h-16"
+              titleTextClasses="sm:text-3xl"
+              descriptionClasses="sm:text-sm"
+            />
           </header>
 
           {/* Hero */}
@@ -96,11 +100,11 @@ const LandingPage = () => {
             <div className="text-center lg:text-left">
               <h1
                 style={serif}
-                className="text-4xl md:text-5xl  leading-[1.1] font-semibold tracking-tight text-[#1c1715]"
+                className="text-4xl md:text-5xl  leading-[1.15] sm:leading-tight font-semibold tracking-tight text-[#1c1715]"
               >
                 Your personal sanctuary for effortless ideas.
               </h1>
-              <p className="mt-6 text-lg sm:text-xl leading-relaxed text-[#2b2522]">
+              <p className="mt-6 text-lg sm:text-xl sm:leading-relaxed text-[#2b2522]">
                 A calm, distraction-free workspace with instant debounced
                 saving, custom note colors, rich text &amp; checklists, and
                 image attachments.
