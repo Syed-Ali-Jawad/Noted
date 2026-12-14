@@ -1,197 +1,217 @@
 import type { Note } from "../generated/prisma/client.js";
 
-export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const DEFAULT_NOTES: Partial<Note>[] = [
-    // ─── PINNED ─────────────────────────────────────────────
+  // ─── PINNED (2) ─────────────────────────────────────────
 
-    {
-        title: "Welcome to Noted 👋",
-        content: `# Welcome 👋
+  {
+    title: "Welcome to Noted 👋",
+    content: `# Welcome to Noted 👋
 
-This is your personal space for capturing ideas, tasks, and everything in between.
+Your space for ideas, lists, and everything you don't want to forget.
 
-You can use **bold text** and *italic text* to highlight important information.
+## Here's what you can do
 
-> A good note-taking app should make capturing ideas feel effortless.
+1. **Write freely** with plain text notes
+2. Build **checklists** and tick things off
+3. Format with *italic*, **bold**, headings, and quotes
+4. Add **colors** to keep things organized
+5. **Pin** the notes you need most
 
-Useful resource: [Google](https://www.google.com/)`,
-        color: "BLUE",
-        type: "RICHTEXT",
-        isPinned: true,
-        isArchived: false,
-        isTrashed: false,
-    },
+> Capture it now, sort it out later.`,
+    image:
+      "https://images.pexels.com/photos/210661/pexels-photo-210661.jpeg?auto=compress&cs=tinysrgb&w=800",
+    color: "BLUE",
+    type: "RICHTEXT",
+    isPinned: true,
+    isArchived: false,
+    isTrashed: false,
+  },
 
-    {
-        title: "Today's Priorities",
-        content: `- [x] Review today's schedule
-- [ ] Reply to important messages
-- [ ] Finish the current task
-- [ ] Organize pending work
-- [ ] Prepare for tomorrow`,
-        color: "YELLOW",
-        type: "CHECKLIST",
-        isPinned: true,
-        isArchived: false,
-        isTrashed: false,
-    },
+  {
+    title: "Getting Started",
+    content: `- [x] Sign in to Noted
+- [ ] Create your first note
+- [ ] Pin an important note to the top
+- [ ] Change a note's color
+- [ ] Archive a note you don't need right now
+- [ ] Move a note to trash and restore it`,
+    color: "YELLOW",
+    type: "CHECKLIST",
+    isPinned: true,
+    isArchived: false,
+    isTrashed: false,
+  },
 
-    // ─── ACTIVE ─────────────────────────────────────────────
+  // ─── ACTIVE (3) ─────────────────────────────────────────
 
-    {
-        title: "Things to Remember",
-        content: `A few things I want to keep in mind.
+  {
+    title: "Random Thoughts",
+    content: `Some days the best idea shows up while making tea or walking to the store. That's exactly what notes are for.
 
-Take breaks when working for long periods, keep important tasks organized, and avoid putting off small tasks that can be finished quickly.
+Write it down before it disappears. Even a half-finished sentence is easier to build on later than a forgotten thought.
 
-Keeping things simple usually makes it easier to stay consistent.`,
-        color: "PURPLE",
-        type: "TEXT",
-        isPinned: false,
-        isArchived: false,
-        isTrashed: false,
-    },
+Reminder to self: done is better than perfect, and small steps still count.`,
+    color: "PURPLE",
+    type: "TEXT",
+    isPinned: false,
+    isArchived: false,
+    isTrashed: false,
+  },
 
-    {
-        title: "Shopping List",
-        content: `- [ ] Milk
-- [ ] Bread
+  {
+    title: "Grocery List 🛒",
+    content: `- [ ] Milk
+- [ ] Whole wheat bread
 - [ ] Eggs
-- [ ] Coffee
+- [ ] Fresh coriander
+- [ ] Tomatoes & onions
 - [ ] Chicken
-- [ ] Fruits`,
-        color: "GREEN",
-        type: "CHECKLIST",
-        isPinned: false,
-        isArchived: false,
-        isTrashed: false,
-    },
+- [ ] Bananas
+- [ ] Coffee beans`,
+    image:
+      "https://images.unsplash.com/photo-1418669112725-fb499fb61127?w=800&q=80&auto=format&fit=crop",
+    color: "GREEN",
+    type: "CHECKLIST",
+    isPinned: false,
+    isArchived: false,
+    isTrashed: false,
+  },
 
-    {
-        title: "Planning a Weekend Trip",
-        content: `## Planning a Weekend Trip
+  {
+    title: "Weekend Getaway Plan 🏔️",
+    content: `## Weekend Getaway Plan
 
-A short trip can be much more enjoyable with a little planning.
+A short escape from the routine, with room to breathe.
 
-Remember to **check the weather** and *pack light*.
+**Check the weather** before leaving and *pack light*.
 
-### Things to consider
+### To sort out
 
-1. Choose the destination
-2. Check travel times
-3. Plan a few activities
-4. Leave some free time
+1. Pick the destination
+2. Check the route and travel time
+3. Book a place to stay
+4. Plan two or three activities
+5. Leave some time unplanned
 
-> The best trips usually leave room for a little spontaneity.
+> The best trips always leave a little room for surprises.
 
-A useful resource is [Google Maps](https://maps.google.com/).`,
-        color: "WHITE",
-        type: "RICHTEXT",
-        isPinned: false,
-        isArchived: false,
-        isTrashed: false,
-    },
+Find the route on [Google Maps](https://maps.google.com/).`,
+    image:
+      "https://images.pexels.com/photos/1844332/pexels-photo-1844332.jpeg?auto=compress&cs=tinysrgb&w=800",
+    color: "WHITE",
+    type: "RICHTEXT",
+    isPinned: false,
+    isArchived: false,
+    isTrashed: false,
+  },
 
-    // ─── ARCHIVED ───────────────────────────────────────────
+  // ─── ARCHIVED (3) ───────────────────────────────────────
 
-    {
-        title: "Old Notes",
-        content: `Some information from an older project.
+  {
+    title: "Project Kickoff Notes",
+    content: `Kickoff meeting recap.
 
-The original plan included several ideas, tasks, and notes that are no longer relevant.
+The team agreed on the main goals, a rough timeline, and who owns which part. Design starts first, followed by development, with a review at the end of each week.
 
-Keeping old information organized makes it easier to find what is still useful later.`,
-        color: "PURPLE",
-        type: "TEXT",
-        isPinned: false,
-        isArchived: true,
-        isTrashed: false,
-    },
+Open questions were parked for the next meeting. Archived for reference now that the project is underway.`,
+    color: "PURPLE",
+    type: "TEXT",
+    isPinned: false,
+    isArchived: true,
+    isTrashed: false,
+  },
 
-    {
-        title: "Learning Notes",
-        content: `## Learning Notes
+  {
+    title: "Reading List 📚",
+    content: `## Reading List
 
-Topics to revisit:
+Books I want to get to when time allows.
 
-1. Review the fundamentals
-2. Practice common patterns
-3. Explore new concepts
-4. Build something small
-5. Review what was learned
+1. *Atomic Habits* by James Clear
+2. *Deep Work* by Cal Newport
+3. *The Pragmatic Programmer*
+4. *Sapiens* by Yuval Noah Harari
 
-> Strong fundamentals make learning new things much easier.
+> A reader lives a thousand lives before he dies.
 
-Learn more at [React](https://react.dev/).`,
-        color: "BLUE",
-        type: "RICHTEXT",
-        isPinned: false,
-        isArchived: true,
-        isTrashed: false,
-    },
+Track progress and find more on [Goodreads](https://www.goodreads.com/).`,
+    image:
+      "https://images.pexels.com/photos/2553427/pexels-photo-2553427.jpeg?auto=compress&cs=tinysrgb&w=800",
+    color: "BLUE",
+    type: "RICHTEXT",
+    isPinned: false,
+    isArchived: true,
+    isTrashed: false,
+  },
 
-    {
-        title: "Weekend Plans",
-        content: `- [x] Clean the room
-- [ ] Go for a walk
-- [ ] Watch a movie
-- [ ] Finish the book
-- [ ] Prepare for next week`,
-        color: "YELLOW",
-        type: "CHECKLIST",
-        isPinned: false,
-        isArchived: true,
-        isTrashed: false,
-    },
+  {
+    title: "Packing List (Last Trip)",
+    content: `- [x] Phone charger
+- [x] Power bank
+- [x] Comfortable shoes
+- [x] Light jacket
+- [x] Toiletries
+- [ ] Portable speaker`,
+    image:
+      "https://images.pexels.com/photos/164679/pexels-photo-164679.jpeg?auto=compress&cs=tinysrgb&w=800",
+    color: "YELLOW",
+    type: "CHECKLIST",
+    isPinned: false,
+    isArchived: true,
+    isTrashed: false,
+  },
 
-    // ─── TRASH ──────────────────────────────────────────────
+  // ─── TRASH (3) ──────────────────────────────────────────
 
-    {
-        title: "Temporary Notes",
-        content: `Temporary information that is no longer needed.
+  {
+    title: "Draft Message",
+    content: `Hey, just checking in about the plan for Saturday. Let me know what time works and I'll sort out the rest.
 
-Delete this note permanently when everything has been confirmed.`,
-        color: "WHITE",
-        type: "TEXT",
-        isPinned: false,
-        isArchived: false,
-        isTrashed: true,
-    },
+(Sent already. Safe to delete.)`,
+    color: "WHITE",
+    type: "TEXT",
+    isPinned: false,
+    isArchived: false,
+    isTrashed: true,
+  },
 
-    {
-        title: "Old Shopping List",
-        content: `- [x] Rice
-- [x] Cooking oil
-- [x] Tea
-- [x] Biscuits`,
-        color: "GREEN",
-        type: "CHECKLIST",
-        isPinned: false,
-        isArchived: false,
-        isTrashed: true,
-    },
+  {
+    title: "Old Errands",
+    content: `- [x] Pay electricity bill
+- [x] Pick up parcel
+- [x] Renew library card
+- [x] Call the plumber`,
+    color: "GREEN",
+    type: "CHECKLIST",
+    isPinned: false,
+    isArchived: false,
+    isTrashed: true,
+  },
 
-    {
-        title: "Unused Idea",
-        content: `## A Simple Idea
+  {
+    title: "Pasta Recipe Attempt 🍝",
+    content: `## Creamy Garlic Pasta
 
-Sometimes a small improvement can make a routine much easier.
+Quick weeknight dinner idea. **Keep it simple** and *don't overcook the pasta*.
 
-1. Identify the problem
-2. Think of a simple solution
-3. Try it out
-4. Keep what works
+### Steps
 
-> Small improvements can add up over time.
+1. Boil the pasta until al dente
+2. Sauté garlic in butter
+3. Add cream and a pinch of black pepper
+4. Toss everything together and top with cheese
 
-Potential reference: [MDN Web Docs](https://developer.mozilla.org/).
+> Good food doesn't need to be complicated.
 
-The goal is to keep the first version **small and focused**.`,
-        color: "PURPLE",
-        type: "RICHTEXT",
-        isPinned: false,
-        isArchived: false,
-        isTrashed: true,
-    },
+Inspiration from [Serious Eats](https://www.seriouseats.com/).`,
+    image:
+      "https://images.unsplash.com/photo-1748012199657-3f34292cdf70?w=800&q=80&auto=format&fit=crop",
+    color: "PURPLE",
+    type: "RICHTEXT",
+    isPinned: false,
+    isArchived: false,
+    isTrashed: true,
+  },
 ];
