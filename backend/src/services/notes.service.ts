@@ -3,6 +3,7 @@ import type { NoteType } from "../generated/prisma/enums.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import {
+  bulkDeleteFromCloudinary,
   deleteFromCloudinary,
   uploadToCloudinary,
   validateNoteId,
@@ -95,6 +96,22 @@ export const dbDeleteNoteById = async (id: string, userId: string) => {
 export const dbDeleteNotes = async (ids: string[], userId: string) => {
   if (!ids || ids.length === 0)
     throw new AppError(400, "Note ids to delete are required");
+
+  const images = await prisma.note.findMany({
+    where: {
+      userId,
+      id: { in: ids },
+    },
+    select: {
+      imagePublicId: true,
+    },
+  });
+
+  const publicIds = images
+    .map((image) => image.imagePublicId)
+    .filter((id): id is string => id !== null);
+
+  bulkDeleteFromCloudinary(publicIds);
 
   await prisma.note.deleteMany({
     where: {

@@ -5,7 +5,7 @@ import {
   useEditorState,
 } from "@blocknote/react";
 import { Check, Image, Loader2, Redo2, Undo2 } from "lucide-react";
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useId, useState, type ChangeEvent } from "react";
 import type { BlockNoteEditor } from "@blocknote/core";
 import { NoteType } from "@/types/enums";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,8 @@ interface CustomToolbarProps {
   isSaving: boolean;
   showSaving: boolean;
   onUndo: () => void;
+  onImageSelect: (file: File) => void;
+  isUploadingImage: boolean;
 }
 
 const CustomToolbar = ({
@@ -27,6 +29,8 @@ const CustomToolbar = ({
   isSaving,
   showSaving,
   onUndo,
+  onImageSelect,
+  isUploadingImage,
 }: CustomToolbarProps) => {
   const { setValue } = useFormContext();
   const [keyboardOffset, setKeyboardOffset] = useState(0);
@@ -121,7 +125,10 @@ const CustomToolbar = ({
             <BasicTextStyleButton basicTextStyle="italic" />
             <BasicTextStyleButton basicTextStyle="strike" />
             <CreateLinkButton />
-            <ImageInput />
+            <ImageInput
+              onImageSelect={onImageSelect}
+              isUploadingImage={isUploadingImage}
+            />
             <div className="border-l-2 border-l-slate-300  h-4 ml-1" />
             <ColorSelect selectedColor={color} handleSelect={handleColorPick} />
           </div>
@@ -145,19 +152,22 @@ const CustomToolbar = ({
 
 export default CustomToolbar;
 
-const ImageInput = () => {
-  const { setValue } = useFormContext();
-
+const ImageInput = ({
+  onImageSelect,
+  isUploadingImage,
+}: {
+  onImageSelect: (file: File) => void;
+  isUploadingImage: boolean;
+}) => {
+  const inputId = useId();
   const handleImageSelect = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
 
     if (!file) return;
 
-    const url = URL.createObjectURL(file);
-
-    setValue("image", url, {
-      shouldDirty: true,
-    });
+    
+    onImageSelect(file);
+    e.target.value = "";
   };
 
   return (
@@ -165,12 +175,20 @@ const ImageInput = () => {
       <input
         type="file"
         className="hidden"
-        id="image"
-        accept="image/*"
+        id={inputId}
+        accept="image/jpeg,image/png,image/webp"
+        disabled={isUploadingImage}
         onChange={handleImageSelect}
       />
-      <label htmlFor="image" className="cursor-pointer">
-        <Image className="text-(--bn-colors-menu-text)" size={17} />
+      <label
+        htmlFor={inputId}
+        className={cn("cursor-pointer", isUploadingImage && "opacity-50")}
+      >
+        {isUploadingImage ? (
+          <Loader2 className="animate-spin text-(--bn-colors-menu-text)" size={17} />
+        ) : (
+          <Image className="text-(--bn-colors-menu-text)" size={17} />
+        )}
       </label>
     </div>
   );

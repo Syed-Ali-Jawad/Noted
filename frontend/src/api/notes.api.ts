@@ -9,6 +9,30 @@ export type NotesPage = {
   totalNotes: number;
 };
 
+export type NoteImageAction = "ADD" | "REPLACE";
+
+type UpdatedNoteImage = {
+  id: string;
+  image: string | null;
+};
+
+export const updateNoteImage = async (
+  id: string,
+  file: File,
+  imageAction: NoteImageAction,
+): Promise<UpdatedNoteImage> => {
+  const formData = new FormData();
+  formData.append("image", file);
+  formData.append("imageAction", imageAction);
+
+  const { data } = await api.patch(`/notes/${id}/image`, formData);
+  return data.updatedImage;
+};
+
+export const deleteNoteImage = async (id: string) => {
+  await api.delete(`/notes/${id}/image`);
+};
+
 export const getNotes = async (search?: string, page: number = 1) => {
   try {
     const params = new URLSearchParams({

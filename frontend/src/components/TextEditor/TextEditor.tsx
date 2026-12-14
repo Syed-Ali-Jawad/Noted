@@ -7,6 +7,7 @@ import CustomToolbar from "./Toolbar/Toolbar";
 import { FormProvider, useForm } from "react-hook-form";
 import { NoteType } from "@/types/enums";
 import { cn, revalidate, toast } from "@/lib/utils";
+import { deleteNoteImage, updateNoteImage } from "@/api/notes.api";
 import {
   NOTES_COLOR_CLASS_MAP,
   PAGE_ROUTES,
@@ -24,10 +25,11 @@ import {
   optimisticallyUpdateNotesPage,
   type NotesCacheData,
 } from "@/lib/notes-cache";
+import { Loader2, X } from "lucide-react";
 
 const TextEditor = ({ note }: { note: Note }) => {
   const [showSaving, setShowSaving] = useState<boolean>(false);
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(note.image);
   const { pathname } = useLocation();
   const { search } = useNotesStore();
   const cachePath =
@@ -70,7 +72,61 @@ const TextEditor = ({ note }: { note: Note }) => {
       toast({ message: "Could not save note.", type: "destructive" }),
   });
 
-  const { title, color, type, image, content } = watch();
+  const { trigger: updateImage, isMutating: isUploadingImage } = useSWRMutation(
+    `/notes/${note.id}/image`,
+    (
+      _key,
+      {
+        arg,
+      }: {
+        arg: { file: File; imageAction: "ADD" | "REPLACE" };
+      },
+    ) => updateNoteImage(note.id, arg.file, arg.imageAction),
+    {
+      onSuccess: (updatedImage) => {
+        setImageUrl(updatedImage.image);
+        void revalidate(
+          "/notes",
+          "/notes/pinned",
+          "/notes/archived",
+          "/notes/trashed",
+        ).catch(() =>
+          toast({
+            message: "Image uploaded, but notes could not be refreshed.",
+            type: "destructive",
+          }),
+        );
+      },
+      onError: () =>
+        toast({ message: "Could not upload image.", type: "destructive" }),
+    },
+  );
+
+  const { trigger: removeImage, isMutating: isDeletingImage } =
+    useSWRMutation(
+      `/notes/${note.id}/image/delete`,
+      () => deleteNoteImage(note.id),
+      {
+        onSuccess: () => {
+          setImageUrl(null);
+          void revalidate(
+            "/notes",
+            "/notes/pinned",
+            "/notes/archived",
+            "/notes/trashed",
+          ).catch(() =>
+            toast({
+              message: "Image removed, but notes could not be refreshed.",
+              type: "destructive",
+            }),
+          );
+        },
+        onError: () =>
+          toast({ message: "Could not remove image.", type: "destructive" }),
+      },
+    );
+
+  const { title, color, type, content } = watch();
 
   const editor = useEditor({
     type,
@@ -172,22 +228,8 @@ const TextEditor = ({ note }: { note: Note }) => {
   }, [editor]);
 
   useEffect(() => {
-    if (!image) {
-      setImageUrl(null);
-      return;
-    }
-
-    // if image is already as string means url no need to convert file to url
-    if (typeof image === "string") {
-      setImageUrl(image);
-      return;
-    }
-
-    const url = URL.createObjectURL(image);
-    setImageUrl(url);
-
-    return () => URL.revokeObjectURL(url);
-  }, [image]);
+    setImageUrl(note.image);
+  }, [note.id, note.image]);
 
   useEffect(() => {
     reset({
@@ -195,9 +237,24 @@ const TextEditor = ({ note }: { note: Note }) => {
       title: note.title,
       content: note.content,
       color: note.color,
-      image: note.image,
     });
   }, [note.id]);
+
+  const handleImageSelect = async (file: File) => {
+    const supportedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!supportedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+      toast({
+        message: "Choose a JPEG, PNG, or WebP image smaller than 5 MB.",
+        type: "destructive",
+      });
+      return;
+    }
+
+    await updateImage({
+      file,
+      imageAction: imageUrl ? "REPLACE" : "ADD",
+    });
+  };
 
   const autoSave = () => {
     const timer = setTimeout(async () => {
@@ -211,7 +268,6 @@ const TextEditor = ({ note }: { note: Note }) => {
       const updates = {
         title: currentValues.title,
         content: currentContent,
-        image: currentValues.image,
         type: currentValues.type,
         color: currentValues.color,
       };
@@ -232,10 +288,7 @@ const TextEditor = ({ note }: { note: Note }) => {
             revalidate: false,
           },
         );
-        form.reset(
-          { ...currentValues, ...updates },
-          { keepValues: true },
-        );
+        form.reset({ ...currentValues, ...updates }, { keepValues: true });
       } finally {
         setShowSaving(false);
       }
@@ -256,7 +309,6 @@ const TextEditor = ({ note }: { note: Note }) => {
     title,
     color,
     content,
-    image,
     type,
     note.id,
     cachePath,
@@ -313,10 +365,25 @@ const TextEditor = ({ note }: { note: Note }) => {
       >
         <div className="min-w-0 w-full max-w-full flex flex-col p-3 pt-6 pb-0 px-0 sm:px-3 h-full max-h-[calc(100dvh-0.5rem)] sm:h-auto sm:max-h-[calc(100vh-11rem)] box-border overflow-auto scrollbar">
           {imageUrl && (
-            <img
-              src={imageUrl}
-              className="w-full max-w-full mb-4 h-full object-cover object-top rounded-lg"
-            />
+            <div className="relative mb-4">
+              <img
+                src={imageUrl}
+                className="w-full max-w-full  h-full object-cover object-top rounded-lg"
+              />
+              <button
+                type="button"
+                disabled={isDeletingImage}
+                onClick={() => void removeImage()}
+                title="Remove Image"
+                className="bg-white cursor-pointer rounded-full p-1 shadow-md absolute bottom-4 sm:bottom-8 right-3 text-slate-500 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isDeletingImage ? (
+                  <Loader2 className="animate-spin" size={16} />
+                ) : (
+                  <X size={16} />
+                )}
+              </button>
+            </div>
           )}
 
           <Input
@@ -340,6 +407,8 @@ const TextEditor = ({ note }: { note: Note }) => {
                 showSaving={showSaving}
                 editor={editor}
                 onUndo={autoSave}
+                onImageSelect={handleImageSelect}
+                isUploadingImage={isUploadingImage}
               />
             </BlockNoteView>
           </div>
