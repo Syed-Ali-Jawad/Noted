@@ -3,6 +3,7 @@ import authenticate from "../middlewares/authenticate.middleware.js";
 import {
   createNote,
   deleteNoteById,
+  deleteNoteImageById,
   deleteNotes,
   emptyTrash,
   getArchivedNotes,
@@ -11,6 +12,7 @@ import {
   getPinnedNotes,
   getTrashedNotes,
   updateNoteById,
+  updateNoteImageById,
   updateNotes,
 } from "../controllers/note.controller.js";
 import {
@@ -18,10 +20,12 @@ import {
   deleteNotesSchema,
   paramsIdSchema,
   paramsQuerySchema,
+  updateNoteImage,
   updateNotesSchema,
   updateSingleNote,
 } from "../validators/notes.validator.js";
 import { validate } from "../middlewares/validate.js";
+import upload from "../middlewares/upload.middleware.js";
 
 const noteRouter = Router();
 
@@ -52,6 +56,20 @@ noteRouter.delete("/trash", emptyTrash);
 noteRouter.patch("/", validate(updateNotesSchema), updateNotes);
 
 noteRouter.patch("/:id", validate(updateSingleNote), updateNoteById);
+
+noteRouter.patch(
+  "/:id/image",
+  validate(paramsIdSchema, "params"),
+  upload.single("image"),
+  validate(updateNoteImage),
+  updateNoteImageById,
+);
+
+noteRouter.delete(
+  "/:id/image",
+  validate(paramsIdSchema, "params"),
+  deleteNoteImageById,
+);
 
 noteRouter.get("/:id", validate(paramsIdSchema, "params"), getNoteById);
 
