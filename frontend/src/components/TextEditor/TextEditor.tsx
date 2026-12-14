@@ -5,7 +5,7 @@ import "@blocknote/mantine/style.css";
 import { Input } from "@/ui/input";
 import CustomToolbar from "./Toolbar/Toolbar";
 import { FormProvider, useForm } from "react-hook-form";
-import { NoteType } from "@/types/enums";
+import { NoteImageAction, NoteType } from "@/types/enums";
 import { cn, revalidate, toast } from "@/lib/utils";
 import { deleteNoteImage, updateNoteImage } from "@/api/notes.api";
 import {
@@ -79,7 +79,7 @@ const TextEditor = ({ note }: { note: Note }) => {
       {
         arg,
       }: {
-        arg: { file: File; imageAction: "ADD" | "REPLACE" };
+        arg: { file: File; imageAction: NoteImageAction };
       },
     ) => updateNoteImage(note.id, arg.file, arg.imageAction),
     {
@@ -102,29 +102,28 @@ const TextEditor = ({ note }: { note: Note }) => {
     },
   );
 
-  const { trigger: removeImage, isMutating: isDeletingImage } =
-    useSWRMutation(
-      `/notes/${note.id}/image/delete`,
-      () => deleteNoteImage(note.id),
-      {
-        onSuccess: () => {
-          setImageUrl(null);
-          void revalidate(
-            "/notes",
-            "/notes/pinned",
-            "/notes/archived",
-            "/notes/trashed",
-          ).catch(() =>
-            toast({
-              message: "Image removed, but notes could not be refreshed.",
-              type: "destructive",
-            }),
-          );
-        },
-        onError: () =>
-          toast({ message: "Could not remove image.", type: "destructive" }),
+  const { trigger: removeImage, isMutating: isDeletingImage } = useSWRMutation(
+    `/notes/${note.id}/image/delete`,
+    () => deleteNoteImage(note.id),
+    {
+      onSuccess: () => {
+        setImageUrl(null);
+        void revalidate(
+          "/notes",
+          "/notes/pinned",
+          "/notes/archived",
+          "/notes/trashed",
+        ).catch(() =>
+          toast({
+            message: "Image removed, but notes could not be refreshed.",
+            type: "destructive",
+          }),
+        );
       },
-    );
+      onError: () =>
+        toast({ message: "Could not remove image.", type: "destructive" }),
+    },
+  );
 
   const { title, color, type, content } = watch();
 
@@ -252,7 +251,7 @@ const TextEditor = ({ note }: { note: Note }) => {
 
     await updateImage({
       file,
-      imageAction: imageUrl ? "REPLACE" : "ADD",
+      imageAction: imageUrl ? NoteImageAction.REPLACE : NoteImageAction.ADD,
     });
   };
 
@@ -375,7 +374,7 @@ const TextEditor = ({ note }: { note: Note }) => {
                 disabled={isDeletingImage}
                 onClick={() => void removeImage()}
                 title="Remove Image"
-                className="bg-white cursor-pointer rounded-full p-1 shadow-md absolute bottom-4 sm:bottom-8 right-3 text-slate-500 disabled:cursor-not-allowed disabled:opacity-50"
+                className="bg-white cursor-pointer rounded-full p-1 shadow-md absolute bottom-4 right-3 text-slate-500 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isDeletingImage ? (
                   <Loader2 className="animate-spin" size={16} />

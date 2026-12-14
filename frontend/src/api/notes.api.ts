@@ -1,6 +1,6 @@
 import type { Note } from "@/types/notes.type";
 import api from "./client";
-import type { NoteType } from "@/types/enums";
+import type { NoteImageAction, NoteType } from "@/types/enums";
 
 export const NOTES_PAGE_SIZE = "15";
 
@@ -9,7 +9,6 @@ export type NotesPage = {
   totalNotes: number;
 };
 
-export type NoteImageAction = "ADD" | "REPLACE";
 
 type UpdatedNoteImage = {
   id: string;
