@@ -2,8 +2,14 @@ import { AppError } from "../errors/AppError.js";
 import type { NoteType } from "../generated/prisma/enums.js";
 import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
-import { validateNoteId } from "../lib/utils.js";
+import {
+  bulkDeleteFromCloudinary,
+  deleteFromCloudinary,
+  uploadToCloudinary,
+  validateNoteId,
+} from "../lib/utils.js";
 import type { NoteUpdate } from "../types/note.type.js";
+import { ImageAction } from "../validators/notes.validator.js";
 
 export const addANote = async (userId: string, type: NoteType) => {
   if (!userId) throw new AppError(400, "User id is required");
@@ -20,6 +26,7 @@ export const addANote = async (userId: string, type: NoteType) => {
       isArchived: true,
       isPinned: true,
       isTrashed: true,
+      image: true,
       color: true,
       type: true,
     },
@@ -50,6 +57,7 @@ export const dbUpdateNoteById = async (
       isArchived: true,
       isPinned: true,
       isTrashed: true,
+      image: true,
       color: true,
       type: true,
     },
@@ -88,6 +96,22 @@ export const dbDeleteNoteById = async (id: string, userId: string) => {
 export const dbDeleteNotes = async (ids: string[], userId: string) => {
   if (!ids || ids.length === 0)
     throw new AppError(400, "Note ids to delete are required");
+
+  const images = await prisma.note.findMany({
+    where: {
+      userId,
+      id: { in: ids },
+    },
+    select: {
+      imagePublicId: true,
+    },
+  });
+
+  const publicIds = images
+    .map((image) => image.imagePublicId)
+    .filter((id): id is string => id !== null);
+
+  bulkDeleteFromCloudinary(publicIds);
 
   await prisma.note.deleteMany({
     where: {
@@ -185,6 +209,7 @@ export const dbGetNote = async (
         title: true,
         content: true,
         isArchived: true,
+        image: true,
         isPinned: true,
         isTrashed: true,
         color: true,
@@ -252,6 +277,7 @@ export const dbGetNoteByArchived = async (
         isArchived: true,
         isPinned: true,
         isTrashed: true,
+        image: true,
         color: true,
         type: true,
       },
@@ -316,6 +342,7 @@ export const dbGetTrashedNotes = async (
         isArchived: true,
         isPinned: true,
         isTrashed: true,
+        image: true,
         color: true,
         type: true,
       },
@@ -373,6 +400,7 @@ export const dbGetPinnedNotes = async (userId: string, search?: string) => {
       isArchived: true,
       isPinned: true,
       isTrashed: true,
+      image: true,
       color: true,
       type: true,
     },
@@ -388,4 +416,129 @@ export const dbEmptyTrash = async (userId: string) => {
     },
   });
   return;
+};
+
+export const dbUpdateNoteImageById = async (
+  noteId: string,
+  userId: string,
+  imageFile: unknown,
+  imageAction: ImageAction,
+) => {
+  if (
+    typeof imageFile !== "object" ||
+    imageFile === null ||
+    !("buffer" in imageFile) ||
+    !Buffer.isBuffer(imageFile.buffer)
+  ) {
+    throw new AppError(400, "Invalid image file");
+  }
+  const buffer = imageFile.buffer;
+
+  const note = await prisma.note.findUnique({
+    where: {
+      id: noteId,
+      userId,
+    },
+    select: {
+      imagePublicId: true,
+    },
+  });
+
+  if (!note) {
+    throw new AppError(404, "Note not found");
+  }
+
+  if (imageAction === ImageAction.ADD) {
+    if (note.imagePublicId) {
+      throw new AppError(409, "Note already has an image; use REPLACE");
+    }
+
+    const upload = await uploadToCloudinary(buffer);
+
+    try {
+      return await prisma.note.update({
+        data: {
+          image: upload.secure_url,
+          imagePublicId: upload.public_id,
+        },
+        where: {
+          id: noteId,
+          userId,
+        },
+        select: {
+          id: true,
+          image: true,
+        },
+      });
+    } catch (error) {
+      await deleteFromCloudinary(upload.public_id);
+      throw error;
+    }
+  }
+
+  if (imageAction === ImageAction.REPLACE) {
+    const upload = await uploadToCloudinary(buffer);
+    let updatedNote;
+
+    try {
+      updatedNote = await prisma.note.update({
+        data: {
+          image: upload.secure_url,
+          imagePublicId: upload.public_id,
+        },
+        where: {
+          id: noteId,
+          userId,
+        },
+        select: {
+          id: true,
+          image: true,
+        },
+      });
+    } catch (error) {
+      await deleteFromCloudinary(upload.public_id);
+      throw error;
+    }
+
+    if (note.imagePublicId) {
+      await deleteFromCloudinary(note.imagePublicId);
+    }
+
+    return updatedNote;
+  }
+
+  throw new AppError(400, "Invalid image action");
+};
+
+export const deleteImageByNoteId = async (id: string, userId: string) => {
+  await prisma.$transaction(async (tx) => {
+    const image = await tx.note.findUnique({
+      where: {
+        id,
+        userId,
+      },
+      select: {
+        imagePublicId: true,
+      },
+    });
+
+    if (!image?.imagePublicId) {
+      throw new AppError(404, "Image not found");
+    }
+
+    await deleteFromCloudinary(image.imagePublicId);
+
+    const updated = await tx.note.update({
+      data: {
+        image: null,
+        imagePublicId: null,
+      },
+      where: {
+        id,
+        userId,
+      },
+    });
+
+    return updated;
+  });
 };

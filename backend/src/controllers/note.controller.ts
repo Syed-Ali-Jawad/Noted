@@ -1,5 +1,5 @@
 import "../types/express.d.ts";
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import {
   addANote,
   dbDeleteNoteById,
@@ -11,10 +11,14 @@ import {
   dbGetPinnedNotes,
   dbGetTrashedNotes,
   dbUpdateNoteById,
+  dbUpdateNoteImageById,
   dbUpdateNotes,
+  deleteImageByNoteId,
 } from "../services/notes.service.js";
 import type { NoteUpdate } from "../types/note.type.js";
 import type { NoteType } from "../generated/prisma/enums.js";
+import { AppError } from "../errors/AppError.js";
+import type { ImageAction } from "../validators/notes.validator.js";
 
 export const createNote = async (req: Request, res: Response) => {
   const { type } = req.body;
@@ -26,13 +30,22 @@ export const createNote = async (req: Request, res: Response) => {
 export const updateNoteById = async (req: Request, res: Response) => {
   const { id } = req.params;
 
-  const { title, content, color, type, isPinned, isArchived, isTrashed } =
-    req.body;
+  const {
+    title,
+    content,
+    color,
+    type,
+    isPinned,
+    isArchived,
+    isTrashed,
+    image,
+  } = req.body;
   const updateObject = {
     title,
     content,
     color,
     type,
+    image,
     isPinned,
     isArchived,
     isTrashed,
@@ -157,4 +170,35 @@ export const emptyTrash = async (req: Request, res: Response) => {
     success: true,
     message: "Trash emptied successfully",
   });
+};
+
+export const updateNoteImageById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  const file = req.file;
+  const { imageAction } = req.body;
+  const { id } = req.params;
+  const userId = req.userId!;
+  if (!file) {
+    return next(new AppError(400, "Image is required"));
+  }
+  const updatedImage = await dbUpdateNoteImageById(
+    id as string,
+    userId,
+    file,
+    imageAction as ImageAction,
+  );
+
+  return res.status(200).json({ success: true, updatedImage });
+};
+
+export const deleteNoteImageById = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const userId = req.userId!;
+
+  const deletedImage = await deleteImageByNoteId(id as string, userId);
+
+  return res.status(200).json({ message: "Image removed" });
 };

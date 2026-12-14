@@ -1,12 +1,35 @@
 import type { Note } from "@/types/notes.type";
 import api from "./client";
-import type { NoteType } from "@/types/enums";
+import type { NoteImageAction, NoteType } from "@/types/enums";
 
 export const NOTES_PAGE_SIZE = "15";
 
 export type NotesPage = {
   notes: Note[];
   totalNotes: number;
+};
+
+
+type UpdatedNoteImage = {
+  id: string;
+  image: string | null;
+};
+
+export const updateNoteImage = async (
+  id: string,
+  file: File,
+  imageAction: NoteImageAction,
+): Promise<UpdatedNoteImage> => {
+  const formData = new FormData();
+  formData.append("image", file);
+  formData.append("imageAction", imageAction);
+
+  const { data } = await api.patch(`/notes/${id}/image`, formData);
+  return data.updatedImage;
+};
+
+export const deleteNoteImage = async (id: string) => {
+  await api.delete(`/notes/${id}/image`);
 };
 
 export const getNotes = async (search?: string, page: number = 1) => {

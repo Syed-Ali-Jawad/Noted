@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { NoteType } from "../generated/prisma/enums.js";
 
+export enum ImageAction {
+  ADD = "ADD",
+  REPLACE = "REPLACE",
+}
+
 const createNoteSchema = z.object({
   type: z.enum(NoteType, { message: "Invalid note type" }),
 });
@@ -24,10 +29,14 @@ const updateSingleNote = z.object({
   title: z.string().optional(),
   content: z.string().optional(),
   color: z.string().optional(),
-  type: z.enum(NoteType).optional(),
+  type: z.enum(NoteType, { error: "Invalid note type" }).optional(),
   isPinned: z.boolean().optional(),
   isArchived: z.boolean().optional(),
   isTrashed: z.boolean().optional(),
+});
+
+const updateNoteImage = z.object({
+  imageAction: z.enum(ImageAction, { error: "Invalid image action used." }),
 });
 
 const paramsIdSchema = z.object({ id: z.uuid("Invalid note id") });
@@ -45,4 +54,5 @@ export {
   byId,
   paramsIdSchema,
   paramsQuerySchema,
+  updateNoteImage,
 };

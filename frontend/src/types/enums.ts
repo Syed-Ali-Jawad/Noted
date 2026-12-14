@@ -3,3 +3,8 @@ export enum NoteType {
   TEXT = "TEXT",
   RICHTEXT = "RICHTEXT",
 }
+
+export enum NoteImageAction {
+  ADD = "ADD",
+  REPLACE = "REPLACE",
+}

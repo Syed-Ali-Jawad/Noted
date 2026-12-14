@@ -47,6 +47,8 @@ model Note {
   title String @db.Text @default("")
   content String @db.Text @default("")
   color Color @default(WHITE)
+  image String?
+  imagePublicId String?
   type NoteType @default(TEXT)
   isPinned Boolean @default(false)
   isArchived Boolean @default(false)

@@ -7,7 +7,7 @@ import {
 } from "@/shared/constants/constants";
 import useNotesStore from "@/store";
 import type { Note, NoteColor } from "@/types/notes.type";
-import { Pin, } from "lucide-react";
+import { Pin } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { optimisticallyUpdateNotesPage } from "@/lib/notes-cache";
 
@@ -27,25 +27,20 @@ const NoteCard = ({
   note: Note;
   setOpenedNote: (note: Note) => void;
 }) => {
-  const { title, color, type, content } = note;
+  const { title, color, type, content, image } = note;
   const { pathname } = useLocation();
 
   const editor = useEditor({
     type,
     content,
-    isContentView: true
-  })
+    isContentView: true,
+  });
 
   const isTrashPage = pathname === PAGE_ROUTES.trash;
   const isNotesPage = pathname === PAGE_ROUTES.notes;
 
-  const {
-    selectedNotes,
-    selectNote,
-    unselectNote,
-    mobileSelectAllow,
-    search,
-  } = useNotesStore();
+  const { selectedNotes, selectNote, unselectNote, mobileSelectAllow, search } =
+    useNotesStore();
 
   const cachePath =
     pathname === PAGE_ROUTES.trash
@@ -62,17 +57,26 @@ const NoteCard = ({
     [string, string],
     { id: string; updates: Partial<Note> },
     NotesCacheData
-  >(
-    cacheKey,
-    (_key, { arg }) => updateSingleNote("", { arg }),
-    {
-      onSuccess: () =>
-        revalidate("/notes", "/notes/pinned", "/notes/archived", "/notes/trashed"),
-    },
-  );
+  >(cacheKey, (_key, { arg }) => updateSingleNote("", { arg }), {
+    onSuccess: () =>
+      revalidate(
+        "/notes",
+        "/notes/pinned",
+        "/notes/archived",
+        "/notes/trashed",
+      ),
+  });
   const optimisticOptions = (updates: Partial<Note>) => ({
-    optimisticData: (currentData: Parameters<typeof optimisticallyUpdateNotesPage>[0]) =>
-      optimisticallyUpdateNotesPage(currentData, cachePath, search, [note.id], updates),
+    optimisticData: (
+      currentData: Parameters<typeof optimisticallyUpdateNotesPage>[0],
+    ) =>
+      optimisticallyUpdateNotesPage(
+        currentData,
+        cachePath,
+        search,
+        [note.id],
+        updates,
+      ),
     rollbackOnError: true,
     revalidate: false,
   });
@@ -91,10 +95,11 @@ const NoteCard = ({
   };
 
   const handleColorChange = (color: NoteColor) => {
-    updateNoteById({ id: note.id, updates: { color } }, optimisticOptions({ color }));
+    updateNoteById(
+      { id: note.id, updates: { color } },
+      optimisticOptions({ color }),
+    );
   };
-
-
 
   const handlePinUnpin = () => {
     const updates = { isPinned: !note.isPinned };
@@ -112,13 +117,13 @@ const NoteCard = ({
         )}
       >
         <div onClick={() => setOpenedNote(note)}>
-          {/* {image && (
+          {image && (
             <img
               src={image}
               alt={`${title}-note-image`}
               className="w-full mb-2 rounded-lg"
             />
-          )} */}
+          )}
           <p className="text-xl font-bold mb-2">{title}</p>
           <div className="note-view" onClick={() => setOpenedNote(note)}>
             <BlockNoteView

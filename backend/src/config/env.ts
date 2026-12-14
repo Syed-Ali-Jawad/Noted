@@ -13,6 +13,9 @@ type Env = {
   frontendUrl: string;
   demoEmail: string;
   demoPassword: string;
+  cloudinaryCloudName: string;
+  cloudinaryApiKey: string;
+  cloudinaryApiSecret: string;
 };
 
 export const env: Env = {
@@ -29,4 +32,7 @@ export const env: Env = {
   frontendUrl: process.env.FRONTEND_URL!,
   demoEmail: process.env.DEMO_EMAIL!,
   demoPassword: process.env.DEMO_PASSWORD!,
+  cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME!,
+  cloudinaryApiKey: process.env.CLOUDINARY_API_KEY!,
+  cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET!,
 };
